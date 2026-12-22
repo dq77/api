@@ -28,24 +28,20 @@ export async function onRequest(context) {
       })
     });
 
-    const newHeaders = new Headers(response.headers);
     // 获取所有 Set-Cookie 头（数组，每条 cookie 一个元素）
     const setCookies = typeof response.headers.getSetCookie === 'function'
       ? response.headers.getSetCookie()
       : (response.headers.getAll ? response.headers.getAll('Set-Cookie') : []);
-    if (setCookies.length) {
-      newHeaders.delete('Set-Cookie');
-      // 去掉 Domain，让浏览器把 cookie 归属到代理域名下
-      setCookies.forEach(cookie => {
-        newHeaders.append('Set-Cookie', cookie.replace(/;\s*Domain=[^;]*/i, ''));
-      });
-    }
-    
-    console.log(newHeaders.getSetCookie ? newHeaders.getSetCookie() : newHeaders.getAll('Set-Cookie'));
-    return new Response(response.body, {
-      status: response.status,
-      statusText: response.statusText,
-      headers: newHeaders
+
+    const body = await response.text();
+
+    // cookies 放响应体返回，由前端手动设置（平台不透传多个 Set-Cookie）
+    return new Response(JSON.stringify({
+      code: 0, ...JSON.parse(body),
+      cookies: setCookies
+    }), {
+      status: 200,
+      headers: { ...headers, 'Content-Type': 'application/json' }
     });
   } catch (error) {
     return new Response('Error: ' + error.message, { status: 500 });
