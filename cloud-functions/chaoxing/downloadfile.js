@@ -23,9 +23,20 @@ export async function onRequest(context) {
     let response = await fetch(targetUrl.toString(), {
       method: context.request.method,
       headers: requestHeaders,
-      body: context.request.body
+      body: context.request.body,
+      redirect: 'manual'
     });
 
+    if (response.status === 302) {
+      const location = response.headers.get('Location');
+      if (location) {
+        response = await fetch(new URL(location, targetUrl).toString(), {
+          headers: {
+            'Referer': 'https://mooc2-ans.chaoxing.com'
+          }
+        });
+      }
+    }
 
     // 克隆响应并添加 CORS 头
     const newResponse = new Response(response.body, response);
