@@ -17,10 +17,12 @@ export async function onRequest(context) {
   url.searchParams.forEach((value, key) => {
     targetUrl.searchParams.append(key, value);
   });
+  const requestHeaders = new Headers(context.request.headers);
+  requestHeaders.set('Referer', 'https://mooc2-ans.chaoxing.com');
   try {
     let response = await fetch(targetUrl.toString(), {
       method: context.request.method,
-      headers: new Headers(context.request.headers),
+      headers: requestHeaders,
       body: context.request.body
     });
 
