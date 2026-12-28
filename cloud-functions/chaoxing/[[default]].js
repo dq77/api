@@ -19,13 +19,11 @@ export async function onRequest(context) {
     targetUrl.searchParams.append(key, value);
   });
   try {
-    console.log(targetUrl.toString());
     let response = await fetch(targetUrl.toString(), {
       method: context.request.method,
       headers: new Headers(context.request.headers),
       body: context.request.body
     });
-    console.log(response.status, response.statusText, response.headers);
 
 
     // 克隆响应并添加 CORS 头
