@@ -21,6 +21,8 @@ export async function onRequest(context) {
   try {
     const requestHeaders = new Headers(context.request.headers);
     requestHeaders.set('Host', 'mooc2-ans.chaoxing.com');
+    console.log('------------');
+    console.log(requestHeaders);
     let response = await fetch(targetUrl.toString(), {
       method: context.request.method,
       headers: requestHeaders,
